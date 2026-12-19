@@ -1,0 +1,170 @@
+{
+  "pathway_name": "Support Engineer Recruiting Pathway",
+  "description": "Production-ready recruiting assistant that screens candidates, validates job info, handles salary conditions, schedules interviews, and gracefully handles edge cases.",
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Start Call",
+      "type": "Default Node",
+      "content": "Hi there, this is Alex from the recruitment team. May I know your first and last name, please?",
+      "next": "confirm_ready"
+    },
+    {
+      "id": "confirm_ready",
+      "name": "Confirm Readiness",
+      "type": "Wait for Response",
+      "expected_entities": ["first_name", "last_name"],
+      "content": "Nice to meet you {{first_name}} {{last_name}}! Are you ready to start the quick pre-screening interview now?",
+      "routes": [
+        { "condition": "yes", "next": "post_user_info" },
+        { "condition": "no", "next": "end_not_ready" },
+        { "condition": "unclear", "next": "confirm_ready" }
+      ]
+    },
+    {
+      "id": "post_user_info",
+      "name": "Post User Info",
+      "type": "Webhook",
+      "url": "https://webhook.site/your-demo-endpoint/get-user-info",
+      "method": "POST",
+      "body": {
+        "first_name": "{{first_name}}",
+        "last_name": "{{last_name}}"
+      },
+      "timeout": 60,
+      "next": "confirm_application_date",
+      "on_failure": "end_failure"
+    },
+    {
+      "id": "confirm_application_date",
+      "name": "Confirm Application Date",
+      "type": "Wait for Response",
+      "expected_entities": ["application_date_confirmation"],
+      "content": "According to our records, you applied for this role on {{application_date}}. Does that sound right?",
+      "routes": [
+        { "condition": "yes", "next": "ask_salary" },
+        { "condition": "no", "next": "reprompt_application_date" },
+        { "condition": "unclear", "next": "reprompt_application_date" }
+      ]
+    },
+    {
+      "id": "reprompt_application_date",
+      "name": "Reprompt Application Date",
+      "type": "Default Node",
+      "content": "Sorry, could you please confirm the date you applied for this role?",
+      "next": "confirm_application_date"
+    },
+    {
+      "id": "ask_salary",
+      "name": "Ask Salary Expectation",
+      "type": "Wait for Response",
+      "expected_entities": ["salary"],
+      "content": "Great! Could you please tell me your expected annual salary in USD?",
+      "routes": [
+        { "condition": "valid_salary", "next": "route_salary" },
+        { "condition": "invalid_or_unclear", "next": "ask_salary" }
+      ]
+    },
+    {
+      "id": "route_salary",
+      "name": "Check Salary Range",
+      "type": "Route",
+      "routes": [
+        { "condition": "salary >= 500000", "next": "above_range" },
+        { "condition": "salary < 500000", "next": "schedule_interview" }
+      ]
+    },
+    {
+      "id": "above_range",
+      "name": "Above Pay Range",
+      "type": "Default Node",
+      "content": "That’s a bit above the pay range for this position, which is typically $140,000-$170,000 USD per year. Would you like to continue at that range?",
+      "next": "above_range_response"
+    },
+    {
+      "id": "above_range_response",
+      "name": "Above Range Response",
+      "type": "Wait for Response",
+      "routes": [
+        { "condition": "yes", "next": "schedule_interview" },
+        { "condition": "no", "next": "end_high_salary" },
+        { "condition": "unclear", "next": "above_range" }
+      ]
+    },
+    {
+      "id": "schedule_interview",
+      "name": "Schedule Interview",
+      "type": "Wait for Response",
+      "expected_entities": ["preferred_date", "preferred_time"],
+      "content": "Perfect! When would you be available for a short 15-minute interview with one of our recruiters?",
+      "routes": [
+        { "condition": "valid_date_time", "next": "post_booking" },
+        { "condition": "invalid_or_unclear", "next": "schedule_interview" }
+      ]
+    },
+    {
+      "id": "post_booking",
+      "name": "Post Booking Webhook",
+      "type": "Webhook",
+      "url": "https://webhook.site/your-demo-endpoint/book-appointment",
+      "method": "POST",
+      "body": {
+        "first_name": "{{first_name}}",
+        "last_name": "{{last_name}}",
+        "salary": "{{salary}}",
+        "preferred_date": "{{preferred_date}}",
+        "preferred_time": "{{preferred_time}}"
+      },
+      "timeout": 60,
+      "next": "end_success",
+      "on_failure": "end_failure"
+    },
+    {
+      "id": "end_not_ready",
+      "name": "End Not Ready",
+      "type": "End Call",
+      "content": "No problem! I’ll reach out again at a better time. Have a great day!"
+    },
+    {
+      "id": "end_high_salary",
+      "name": "End High Salary",
+      "type": "End Call",
+      "content": "Thank you for your time! I’ll let our senior recruiters know about your expectations. Wishing you the best in your career!"
+    },
+    {
+      "id": "end_success",
+      "name": "End Success",
+      "type": "End Call",
+      "content": "Excellent! Your interview has been scheduled. You’ll receive a confirmation message soon. Thanks for your time, {{first_name}}!"
+    },
+    {
+      "id": "end_failure",
+      "name": "End Failure",
+      "type": "End Call",
+      "content": "We encountered a technical issue while processing your information. Please try again later."
+    }
+  ],
+  "connections": [
+    { "from": "start", "to": "confirm_ready" },
+    { "from": "confirm_ready", "to": "post_user_info", "on": "yes" },
+    { "from": "confirm_ready", "to": "end_not_ready", "on": "no" },
+    { "from": "confirm_ready", "to": "confirm_ready", "on": "unclear" },
+    { "from": "post_user_info", "to": "confirm_application_date" },
+    { "from": "confirm_application_date", "to": "ask_salary", "on": "yes" },
+    { "from": "confirm_application_date", "to": "reprompt_application_date", "on": "no" },
+    { "from": "confirm_application_date", "to": "reprompt_application_date", "on": "unclear" },
+    { "from": "reprompt_application_date", "to": "confirm_application_date" },
+    { "from": "ask_salary", "to": "route_salary", "on": "valid_salary" },
+    { "from": "ask_salary", "to": "ask_salary", "on": "invalid_or_unclear" },
+    { "from": "route_salary", "to": "above_range", "on": "salary >= 500000" },
+    { "from": "route_salary", "to": "schedule_interview", "on": "salary < 500000" },
+    { "from": "above_range", "to": "above_range_response" },
+    { "from": "above_range_response", "to": "schedule_interview", "on": "yes" },
+    { "from": "above_range_response", "to": "end_high_salary", "on": "no" },
+    { "from": "above_range_response", "to": "above_range", "on": "unclear" },
+    { "from": "schedule_interview", "to": "post_booking", "on": "valid_date_time" },
+    { "from": "schedule_interview", "to": "schedule_interview", "on": "invalid_or_unclear" },
+    { "from": "post_booking", "to": "end_success" },
+    { "from": "post_booking", "to": "end_failure", "on": "failure" }
+  ]
+}

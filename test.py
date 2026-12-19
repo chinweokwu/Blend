@@ -1,0 +1,42 @@
+import requests
+import base64
+import json
+
+# === Configuration ===
+API_URL = "https://1025-sg-studio.teleows.com/adc-intg/api/rest/v1/Quick_Automation/Quick_Automation/quick_auto_update_site_topology/update_site_topology"
+
+API_ACCESS_ID = "1025|KETBWF3ep2kABKCF1bmM"
+API_SECRET_KEY = "^4L/U8yU^zK)xNk@4Lon6o0ax27(I(0U%!wTVgI!"
+
+# === Payload Data ===
+site_id = "AD5076"
+order_id = "INC-20251027-00015653"
+site_topology_base64 = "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"  # Insert base64-encoded topology data if available
+topology_name = f"{site_id}-15653"
+
+# === Build Authorization Header ===
+credentials_str = f"{API_ACCESS_ID}:{API_SECRET_KEY}"
+encoded_credentials = base64.b64encode(credentials_str.encode()).decode()
+
+headers = {
+    "Content-Type": "application/json",
+    "Authorization": f"Basic {encoded_credentials}"
+}
+
+payload = {
+    "site_id": site_id,
+    "order_id": order_id,
+    "site_topology": {
+        "base64": site_topology_base64,
+        "name": topology_name
+    }
+}
+
+# === Send Request ===
+try:
+    response = requests.post(API_URL, headers=headers, json=payload, timeout=20)
+    response.raise_for_status()  # Raise error for bad status codes
+    print("✅ Request successful!")
+    print("Response:", json.dumps(response.json(), indent=4))
+except requests.exceptions.RequestException as e:
+    print("❌ Request failed:", str(e))

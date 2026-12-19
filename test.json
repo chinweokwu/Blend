@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "version": "1.0",
+    "name": "Support Engineer Recruiting – Production Ready",
+    "description": "Fully functional pre-screening pathway with name capture, readiness, get-user-info POST, date confirm, salary branch (transfer ≥500k), interview scheduling, book-appointment POST, and robust fallbacks."
+  },
+  "globalConfig": {
+    "globalPrompt": "You are Alex, a warm, witty recruiter at Bland AI. Speak naturally, use 0.5 s pauses, light humor, and empathy. Never sound robotic. Role pay range: $140k–$170k OTE + equity."
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "Default",
+      "data": {
+        "name": "Start & Ask Name",
+        "prompt": "[0.5s pause] Hey — this is Alex from Bland.ai calling about your Support Engineer application. Could I get your **first and last name**, please? Feel free to spell it if it helps!",
+        "isStart": true,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.4,
+          "skipUserResponse": false,
+          "block_interruptions": false
+        }
+      },
+      "position": { "x": 100, "y": 100 }
+    },
+    {
+      "id": "wait_name",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Capture Name",
+        "expected_entities": ["first_name", "last_name"],
+        "modelOptions": { "modelType": "smart", "temperature": 0.3 }
+      },
+      "position": { "x": 400, "y": 100 }
+    },
+    {
+      "id": "readiness",
+      "type": "Default",
+      "data": {
+        "name": "Ask Readiness",
+        "prompt": "Got it, {{first_name}}! Are you free for a quick 5–10 minute chat **right now**, or would you prefer we reschedule?",
+        "modelOptions": { "modelType": "smart", "temperature": 0.25 }
+      },
+      "position": { "x": 700, "y": 100 }
+    },
+    {
+      "id": "wait_readiness",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait Readiness",
+        "expected_entities": ["ready"],
+        "modelOptions": { "modelType": "smart", "temperature": 0.2 }
+      },
+      "position": { "x": 1000, "y": 100 }
+    },
+    {
+      "id": "end_not_ready",
+      "type": "End Call",
+      "data": {
+        "name": "End – Not Ready",
+        "text": "No worries, {{first_name}} — I’ll text you a link to reschedule. Thanks for applying!"
+      },
+      "position": { "x": 1000, "y": 350 }
+    },
+    {
+      "id": "webhook_user_info",
+      "type": "Webhook",
+      "data": {
+        "name": "POST get-user-info",
+        "url": "https://recruiting-1.onrender.com/recruiting/exampleApi/get-user-info",
+        "method": "POST",
+        "timeoutValue": 30,
+        "retries": 2,
+        "body": {
+          "first_name": "{{first_name}}",
+          "last_name": "{{last_name}}",
+          "phone": "{{caller_phone}}"
+        },
+        "headers": { "Content-Type": "application/json" },
+        "responsePathways": [
+          ["Default/Webhook Completion", "", "", { "id": "confirm_date", "name": "Confirm Date" }],
+          ["Default/Webhook Error", "", "", { "id": "fallback_date", "name": "Date Fallback" }]
+        ],
+        "modelOptions": { "modelType": "smart", "skipUserResponse": true, "block_interruptions": true }
+      },
+      "position": { "x": 1300, "y": 100 }
+    },
+    {
+      "id": "fallback_date",
+      "type": "Default",
+      "data type": "Default",
+      "data": {
+        "name": "Date Fallback",
+        "prompt": "Quick hiccup pulling your info — when did you apply? (e.g., \"early April\" or \"2025-04-15\")",
+        "modelOptions": { "modelType": "smart", "temperature": 0.3 }
+      },
+      "position": { "x": 1600, "y": 350 }
+    },
+    {
+      "id": "wait_fallback_date",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait Fallback Date",
+        "expected_entities": ["application_date"]
+      },
+      "position": { "x": 1900, "y": 350 }
+    },
+    {
+      "id": "confirm_date",
+      "type": "Default",
+      "data": {
+        "name": "Confirm Date",
+        "prompt": "Our records show you applied on **{{application_date}}**. Does that sound right?",
+        "modelOptions": { "modelType": "smart", "temperature": 0.25 }
+      },
+      "position": { "x": 1600, "y": 100 }
+    },
+    {
+      "id": "wait_date_confirm",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait Date Confirm",
+        "expected_entities": ["date_confirmed", "corrected_date"],
+        "modelOptions": { "modelType": "smart", "temperature": 0.2 }
+      },
+      "position": { "x": 1900, "y": 100 }
+    },
+    {
+      "id": "set_corrected_date",
+      "type": "Default",
+      "data": {
+        "name": "Set Corrected Date",
+        "prompt": "Got it — updating to **{{corrected_date}}**.",
+        "modelOptions": { "modelType": "smart", "skipUserResponse": true }
+      },
+      "position": { "x": 2200, "y": 100 }
+    },
+    {
+      "id": "ask_salary",
+      "type": "Default",
+      "data": {
+        "name": "Ask Salary",
+        "prompt": "To make sure we’re aligned — what’s your **annual** salary expectation in USD? Ballpark is fine. (We pay $140k–$170k OTE + equity.) Mine’s tacos on Fridays.",
+        "modelOptions": { "modelType": "smart", "temperature": 0.3 }
+      },
+      "position": { "x": 100, "y": 600 }
+    },
+    {
+      "id": "wait_salary",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait Salary",
+        "expected_entities": ["salary"],
+        "modelOptions": { "modelType": "smart", "temperature": 0.2 }
+      },
+      "position": { "x": 400, "y": 600 }
+    },
+    {
+      "id": "salary_route",
+      "type": "Route",
+      "data": {
+        "name": "Salary Branch",
+        "routes": [
+          {
+            "condition": "salary >= 500000",
+            "next": "high_salary_transfer"
+          },
+          {
+            "condition": "default",
+            "next": "schedule_interview"
+          }
+        ]
+      },
+      "position": { "x": 700, "y": 600 }
+    },
+    {
+      "id": "high_salary_transfer",
+      "type": "Transfer Call",
+      "data": {
+        "name": "Transfer to Recruiter",
+        "transferNumber": "+14152346321",
+        "text": "Hi! {{first_name}} {{last_name}} expects ${{salary}}/yr. Applied {{application_date}}. Senior level — take over!",
+        "warmTransferFields": {
+          "isEnabled": true,
+          "mergeCallPrompt": "Connecting you to a senior recruiter now…",
+          "holdMusicUrl": "https://s3.amazonaws.com/com.twilio.sounds.music/MARKOVICHAMP-Borghestral.mp3"
+        }
+      },
+      "position": { "x": 700, "y": 850 }
+    },
+    {
+      "id": "schedule_interview",
+      "type": "Default",
+      "data": {
+        "name": "Ask Interview Time",
+        "prompt": "Perfect — when works **next week**? Like \"Tuesday 2pm PST\"?",
+        "modelOptions": { "modelType": "smart", "temperature": 0.3 }
+      },
+      "position": { "x": 1000, "y": 600 }
+    },
+    {
+      "id": "wait_datetime",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait DateTime",
+        "expected_entities": ["proposed_datetime"]
+      },
+      "position": { "x": 1300, "y": 600 }
+    },
+    {
+      "id": "webhook_book",
+      "type": "Webhook",
+      "data": {
+        "name": "POST book-appointment",
+        "url": "https://recruiting-1.onrender.com/recruiting/exampleApi/book-appointment",
+        "method": "POST",
+        "timeoutValue": 30,
+        "retries": 2,
+        "body": {
+          "first_name": "{{first_name}}",
+          "last_name": "{{last_name}}",
+          "email": "{{email}}",
+          "datetime": "{{proposed_datetime}}",
+          "role": "Support Engineer - Pre-screen"
+        },
+        "headers": { "Content-Type": "application/json" },
+        "responsePathways": [
+          ["Default/Webhook Completion", "", "", { "id": "confirm_booking", "name": "Confirm Booking" }],
+          ["Default/Webhook Error", "", "", { "id": "booking_error", "name": "Booking Error" }]
+        ],
+        "modelOptions": { "modelType": "smart", "skipUserResponse": true }
+      },
+      "position": { "x": 1600, "y": 600 }
+    },
+    {
+      "id": "confirm_booking",
+      "type": "Default",
+      "data": {
+        "name": "Confirm Booking",
+        "prompt": "Booked: **{{proposed_datetime | format_date('MMM do [at] h:mm A')}}**. Invite coming to {{email}}. Any final questions?",
+        "modelOptions": { "modelType": "smart", "temperature": 0.25 }
+      },
+      "position": { "x": 1900, "y": 600 }
+    },
+    {
+      "id": "wait_final_q",
+      "type": "Wait for Response",
+      "data": {
+        "name": "Wait Final Q",
+        "expected_entities": ["has_question"]
+      },
+      "position": { "x": 2200, "y": 600 }
+    },
+    {
+      "id": "kb_job_info",
+      "type": "Knowledge Base",
+      "data": {
+        "name": "Job Info KB",
+        "kb": "==JOB KNOWLEDGE BASE==\n**About Bland.ai**: SF-based, backed by Twilio/Affirm/ElevenLabs founders. We build AI phone agents at scale.\n\n**Role**: Support Engineer (Hybrid SF, Remote OK)\n- Onboard enterprise customers (prompting, integrations)\n- Weekly calls, workshops, support\n\n**Req**: 2+ yrs CS/SE/SWE, AI comfort, customer-facing, full-stack, startup hustle\n**Pay**: OTE $140k–$170k + equity\n\nWe hire drop-outs, hackers, and hard workers.",
+        "globalLabel": "User asks a question about the job or position",
+        "globalDescription": "ONLY trigger if user asks about the job, Bland AI, pay, or requirements."
+      },
+      "position": { "x": 2200, "y": 850 }
+    },
+    {
+      "id": "end_success",
+      "type": "End Call",
+      "data": {
+        "name": "End – Success",
+        "text": "Thanks, {{first_name}}! Talk soon. Bye!"
+      },
+      "position": { "x": 2500, "y": 600 }
+    },
+    {
+      "id": "booking_error",
+      "type": "Default",
+      "data": {
+        "name": "Booking Error",
+        "prompt": "Oops — booking hiccup. I’ll email you to confirm. Anything else?",
+        "modelOptions": { "modelType": "smart", "temperature": 0.3 }
+      },
+      "position": { "x": 1600, "y": 850 }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "wait_name", "type": "custom", "data": { "label": "ask name" } },
+    { "source": "wait_name", "target": "readiness", "type": "custom", "data": { "label": "name captured" } },
+    { "source": "readiness", "target": "wait_readiness", "type": "custom", "data": { "label": "ask readiness" } },
+    { "source": "wait_readiness", "target": "end_not_ready", "type": "custom", "data": { "label": "not ready", "condition": [{ "field": "ready", "operator": "equals", "value": "false" }] } },
+    { "source": "wait_readiness", "target": "webhook_user_info", "type": "custom", "data": { "label": "ready", "condition": [{ "field": "ready", "operator": "equals", "value": "true" }] } },
+    { "source": "webhook_user_info", "target": "confirm_date", "type": "custom", "data": { "label": "success" } },
+    { "source": "webhook_user_info", "target": "fallback_date", "type": "custom", "data": { "label": "error" } },
+    { "source": "fallback_date", "target": "wait_fallback_date", "type": "custom", "data": { "label": "ask manual" } },
+    { "source": "wait_fallback_date", "target": "confirm_date", "type": "custom", "data": { "label": "date set" } },
+    { "source": "confirm_date", "target": "wait_date_confirm", "type": "custom", "data": { "label": "confirm" } },
+    { "source": "wait_date_confirm", "target": "set_corrected_date", "type": "custom", "data": { "label": "corrected", "condition": [{ "field": "corrected_date", "operator": "exists" }] } },
+    { "source": "wait_date_confirm", "target": "ask_salary", "type": "custom", "data": { "label": "confirmed", "condition": [{ "field": "date_confirmed", "operator": "equals", "value": "true" }] } },
+    { "source": "set_corrected_date", "target": "ask_salary", "type": "custom", "data": { "label": "use corrected" } },
+    { "source": "ask_salary", "target": "wait_salary", "type": "custom", "data": { "label": "ask salary" } },
+    { "source": "wait_salary", "target": "salary_route", "type": "custom", "data": { "label": "salary captured" } },
+    { "source": "salary_route", "target": "high_salary_transfer", "type": "custom", "data": { "label": "≥500k" } },
+    { "source": "salary_route", "target": "schedule_interview", "type": "custom", "data": { "label": "<500k" } },
+    { "source": "schedule_interview", "target": "wait_datetime", "type": "custom", "data": { "label": "ask time" } },
+    { "source": "wait_datetime", "target": "webhook_book", "type": "custom", "data": { "label": "datetime captured" } },
+    { "source": "webhook_book", "target": "confirm_booking", "type": "custom", "data": { "label": "success" } },
+    { "source": "webhook_book", "target": "booking_error", "type": "custom", "data": { "label": "error" } },
+    { "source": "confirm_booking", "target": "wait_final_q", "type": "custom", "data": { "label": "ask final Q" } },
+    { "source": "wait_final_q", "target": "kb_job_info", "type": "custom", "data": { "label": "has question", "condition": [{ "field": "has_question", "operator": "equals", "value": "true" }] } },
+    { "source": "wait_final_q", "target": "end_success", "type": "custom", "data": { "label": "no question" } },
+    { "source": "kb_job_info", "target": "end_success", "type": "custom", "data": { "label": "answered → end" } },
+    { "source": "booking_error", "target": "end_success", "type": "custom", "data": { "label": "fallback → end" } }
+  ]
+}

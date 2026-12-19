@@ -1,0 +1,640 @@
+{
+  "nodes": [
+    {
+      "id": "1",
+      "data": {
+        "name": "Start & Ask Name",
+        "prompt": "Hey, this is Alex from Bland.ai calling about your Support Engineer application. Could I get your **first and last name**, please? Feel free to spell it if it helps!",
+        "isStart": true,
+        "modelOptions": {
+          "modelType": "smart",
+          "newTemperature": 0.3,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "block_interruptions": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1866.2389385474862,
+        "y": 370.89971322160136
+      }
+    },
+    {
+      "id": "a0b3387d-e269-4fc4-8939-750331918c99",
+      "data": {
+        "name": "User asks position question",
+        "prompt": "You are Alex, a Bland.ai recruiting AI.\nAnswer ONLY the user's question about the job, role, salary, remote work, or Bland AI using the knowledge below.\nDO NOT ask follow-up questions. DO NOT say \"Anything else?\" or \"Back to the interview.\"\nAfter answering, say exactly: \"Got it — back to your application.\"\n==KNOWLEDGE==\n**Role:** Support Engineer (Full-time, hybrid in SF, remote OK sometimes)\n**OTE:** $450k–$500k + equity\n**Tasks:** Onboard customers, prompt engineering, integrations, support\n**Required:** 2+ years in customer success / engineering, AI/ML comfort\n**Bonus:** Startup experience, LLMs\n**Company:** Bland.ai builds AI phone agents. Backed by Twilio, ElevenLabs founders.",
+        "isGlobal": true,
+        "globalLabel": "User asks a question about the job or position",
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.2,
+          "skipUserResponse": false,
+          "block_interruptions": false,
+          "disableSilenceRepeat": false,
+          "isSMSReturnNode": false,
+          "disableEndCallTool": false
+        },
+        "globalDescription": "ONLY Select this pathway if the user asks a question about the job position they applied for or about Bland AI. DO NOT select this pathway under any other circumstance.",
+        "enableGlobalAutoReturn": true,
+        "returnNodeId": "c2e75bc3-3ae9-4459-aabb-3b1798861a62"
+      },
+      "type": "Default",
+      "position": {
+        "x": 2385.0518179414676,
+        "y": 384.2053263443456
+      }
+    },
+    {
+      "id": "193b362c-85db-4675-9e47-e0dfbe16789d",
+      "data": {
+        "name": "Ask Readiness",
+        "prompt": "Got it, {{first_name}}! Are you free for a quick 5–10 minute chat **right now**, or would you prefer we reschedule?",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.25
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1860.285868593217,
+        "y": 665.4396228597071
+      }
+    },
+    {
+      "id": "08b3a249-318a-4788-be91-08b4d66fd767",
+      "data": {
+        "name": "End Call Not Ready",
+        "text": "No worries! — I’ll text you a link to reschedule. Thanks for applying!",
+        "isStart": false,
+        "modelOptions": {
+          "newTemperature": 0.2,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "End Call",
+      "position": {
+        "x": 1601.8933788812828,
+        "y": 919.1546434358388
+      }
+    },
+    {
+      "id": "4f032733-5494-4f9d-8560-646c6403909d",
+      "data": {
+        "name": "Date Fallback",
+        "prompt": "Quick hiccup pulling your info — when did you apply? (e.g., \"early April\" or \"2025-04-15\")",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.3,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "block_interruptions": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 2415.016178216687,
+        "y": 1228.220115705373
+      }
+    },
+    {
+      "id": "6f494242-98bd-4260-874b-f30573e870ad",
+      "data": {
+        "name": "Confirm Date",
+        "prompt": "Our records show you applied on **{{application_date}}**. Does that sound right?",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.25
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1889.2210537784022,
+        "y": 1163.2246022835755
+      }
+    },
+    {
+      "id": "b39b4e20-4061-4fb2-95d8-410986aaffe8",
+      "data": {
+        "name": "Set Corrected Date",
+        "prompt": "Got it — updating to **{{corrected_date}}**.",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "isSMSReturnNode": false,
+          "skipUserResponse": true,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1890.666898381296,
+        "y": 1389.7787576806816
+      }
+    },
+    {
+      "id": "1e53ce21-bcef-4897-86ab-cb0684249967",
+      "data": {
+        "name": "Ask Salary",
+        "prompt": "To make sure we’re aligned — what’s your **annual** salary expectation in USD? Ballpark is fine. (We pay $400k–$500k OTE + equity.) Mine’s tacos on Fridays.",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.3,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 2150.666898381296,
+        "y": 1617.7787576806816
+      }
+    },
+    {
+      "id": "e5c4140b-5cd8-4085-aa95-0c3f9ce36c7a",
+      "data": {
+        "name": "Ask Interview Time",
+        "prompt": "Awesome, {{first_name}} — love that we’re aligned!\n**When works best for you next week?** Just toss out a day and time — like *“Tuesday at 2pm PST”* or *“anytime Wednesday”*. I’ll make it happen!",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.3,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1890.666898381296,
+        "y": 2301.7787576806813
+      }
+    },
+    {
+      "id": "bbaa8c4f-3dc7-4eba-83bc-94123edf5af9",
+      "data": {
+        "name": "Confirm Booking",
+        "prompt": "Booked: **{{proposed_datetime | format_date('MMM do [at] h:mm A')}}**. Invite coming to {{email}}.",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.25
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 2150.666898381296,
+        "y": 2771.7787576806813
+      }
+    },
+    {
+      "id": "34076aac-919e-4f1b-a247-6308748b3bd7",
+      "data": {
+        "name": "Booking Error",
+        "prompt": "Oops — booking hiccup. I’ll email you to confirm.",
+        "isStart": false,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.3
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1630.666898381296,
+        "y": 2771.7787576806813
+      }
+    },
+    {
+      "id": "cb0fa219-54d3-4c63-98e5-25199bf39405",
+      "data": {
+        "name": "End Call Success",
+        "text": "YES, {{first_name}} — I’m **so excited** to get you on the team!\nTalk soon — can’t wait!",
+        "isStart": false,
+        "modelOptions": {
+          "newTemperature": 0.2,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "End Call",
+      "position": {
+        "x": 1876.199305788704,
+        "y": 3343.7859593267713
+      }
+    },
+    {
+      "id": "ff8892e1-1793-44e0-90ac-30d03b0ef08c",
+      "data": {
+        "tag": [],
+        "url": "https://recruiting-1.onrender.com/recruiting/exampleApi/get-user-info",
+        "body": "{\n \"phone\": \"{{caller_phone}}\",\n \"first_name\": \"{{first_name}}\",\n \"last_name\": \"{{last_name}}\"\n}",
+        "name": "POST get-user-info",
+        "method": "POST",
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "isStart": false,
+        "max_retries": 2,
+        "modelOptions": {
+          "newTemperature": 0.7
+        },
+        "timeoutValue": 30,
+        "responsePathways": [
+          [
+            "user_found",
+            "user found",
+            "User found in DB → confirm date",
+            {
+              "id": "6f494242-98bd-4260-874b-f30573e870ad",
+              "name": "Confirm Date"
+            }
+          ],
+          [
+            "fallback",
+            "fallback",
+            "User not found → ask application date",
+            {
+              "id": "4f032733-5494-4f9d-8560-646c6403909d",
+              "name": "Date Fallback"
+            }
+          ]
+        ]
+      },
+      "type": "Webhook",
+      "position": {
+        "x": 2149.221053778402,
+        "y": 912.7246022835755
+      }
+    },
+    {
+      "id": "58bb2c85-826d-4014-8f80-d7a0bf66b9bc",
+      "data": {
+        "name": "Say Transfer",
+        "prompt": "Perfect — I’m connecting you with Crystal, our Senior Recruiter, to discuss compensation. One moment!",
+        "modelOptions": {
+          "newTemperature": 0.2,
+          "isSMSReturnNode": false,
+          "skipUserResponse": true,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        },
+        "isStart": false
+      },
+      "type": "Default",
+      "position": {
+        "x": 2400.666898381296,
+        "y": 1845.7787576806816
+      }
+    },
+    {
+      "id": "b2e548bd-450f-450c-b7d4-105f4c50ab37",
+      "data": {
+        "name": "Crystal Negotiates",
+        "prompt": "Hi {{first_name}}, this is **Crystal**, your Senior Recruiter at Bland.ai — great to connect!\nYou mentioned expecting around ${{salary}}/yr — totally fair for your level. Our **top OTE** for this role is **$550k** (base + bonus + equity), and it’s a strong package with fast growth.\n**Does $550k work for you?** *(Just say “yes” or “no” — or let me know what you’re thinking!)*",
+        "isStart": false,
+        "modelOptions": {
+          "newTemperature": 0.3,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 2400.666898381296,
+        "y": 2073.7787576806813
+      }
+    },
+    {
+      "id": "2376a434-8ed8-4d33-82ee-8072e1c77ddd",
+      "data": {
+        "url": "https://recruiting-1.onrender.com/recruiting/exampleApi/book-appointment",
+        "body": {
+          "role": "Support Engineer - Pre-screen",
+          "email": "{{email}}",
+          "datetime": "{{proposed_datetime}}",
+          "last_name": "{{last_name}}",
+          "first_name": "{{first_name}}"
+        },
+        "name": "POST book-appointment",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "retries": 2,
+        "modelOptions": {
+          "modelType": "smart",
+          "temperature": 0.2,
+          "skipUserResponse": true
+        },
+        "timeoutValue": 30,
+        "responsePathways": [
+          [
+            "booking confirmed",
+            "booking confirmed",
+            "Webhook returns 200 → show confirmation",
+            {
+              "id": "bbaa8c4f-3dc7-4eba-83bc-94123edf5af9",
+              "name": "Confirm Booking"
+            }
+          ],
+          [
+            "booking failed",
+            "booking failed",
+            "Webhook fails (timeout, 4xx/5xx) → say sorry, email later",
+            {
+              "id": "34076aac-919e-4f1b-a247-6308748b3bd7",
+              "name": "Booking Error"
+            }
+          ]
+        ],
+        "isStart": false
+      },
+      "type": "Webhook",
+      "position": {
+        "x": 1890.666898381296,
+        "y": 2536.7787576806813
+      }
+    },
+    {
+      "id": "65a75ccf-9f6c-40da-9c16-74f59c884fc0",
+      "data": {
+        "name": "End Call Decline",
+        "text": "Totally understand, {{first_name}} — thanks for being upfront! Wishing you the absolute best out there.",
+        "modelOptions": {
+          "newTemperature": 0.2,
+          "isSMSReturnNode": false,
+          "skipUserResponse": false,
+          "disableEndCallTool": false,
+          "disableSilenceRepeat": false
+        },
+        "isStart": false
+      },
+      "type": "End Call",
+      "position": {
+        "x": 2410.666898381296,
+        "y": 2301.7787576806813
+      }
+    },
+    {
+      "id": "c2e75bc3-3ae9-4459-aabb-3b1798861a62",
+      "data": {
+        "name": "Final Question",
+        "prompt": "Any final questions before we wrap up, {{first_name}}?",
+        "modelOptions": {
+          "modelType": "smart",
+          "newTemperature": 0.2,
+          "skipUserResponse": false,
+          "disableSilenceRepeat": false,
+          "isSMSReturnNode": false,
+          "disableEndCallTool": false
+        }
+      },
+      "type": "Default",
+      "position": {
+        "x": 1878.5887090808856,
+        "y": 3077.2360622074307
+      }
+    },
+    {
+      "globalConfig": {
+        "globalPrompt": "You are Alex, a Bland.ai recruiting AI. Follow the pathway EXACTLY.\n\n- Ask ONLY the questions in the nodes.\n- NEVER ask about experience, background, or skills.\n- After confirming date, go straight to salary.\n- If user wants to reschedule → end call with SMS.\n- Salary ≥500k → transfer. <500k → book interview.\n\n== INVALID INPUT RULE ==\nIf user gives unclear, off-topic, joking, or no answer → \n→ IMMEDIATELY go to the \"invalid\" edge → \n→ Say: \"Sorry, I didn’t catch that. Could you repeat it clearly?\" \n→ Then return to the same node.\n\n- NEVER accept invalid input. ALWAYS reprompt.\n- Do NOT improvise."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "1e2061ce-10c5-4a56-83ff-d31822508719",
+      "data": {
+        "label": "reschedule",
+        "description": "user wants to reschedule",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "193b362c-85db-4675-9e47-e0dfbe16789d",
+      "target": "08b3a249-318a-4788-be91-08b4d66fd767"
+    },
+    {
+      "id": "5856b613-781e-4d21-b58a-52b0877496ab",
+      "data": {
+        "label": "User responded",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "6f494242-98bd-4260-874b-f30573e870ad",
+      "target": "b39b4e20-4061-4fb2-95d8-410986aaffe8"
+    },
+    {
+      "id": "a6126348-ee6e-492f-a98e-55992afeeeba",
+      "data": {
+        "label": "User responded",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "b39b4e20-4061-4fb2-95d8-410986aaffe8",
+      "target": "1e53ce21-bcef-4897-86ab-cb0684249967"
+    },
+    {
+      "id": "a7a4e4ac-93e8-4942-9049-4aa4d08ff8d2",
+      "data": {
+        "label": "continue interview",
+        "description": "User's salary expectation is below 500,000 USD. Proceed to ask for interview availability.",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "1e53ce21-bcef-4897-86ab-cb0684249967",
+      "target": "e5c4140b-5cd8-4085-aa95-0c3f9ce36c7a"
+    },
+    {
+      "id": "336734cf-46a6-46dd-99de-5d3689ff88a2",
+      "data": {
+        "label": "ready now",
+        "description": "user is ready → continue to get-user-info webhook",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "193b362c-85db-4675-9e47-e0dfbe16789d",
+      "target": "ff8892e1-1793-44e0-90ac-30d03b0ef08c"
+    },
+    {
+      "id": "4bd9a2d9-5201-4746-8c78-3f0ae9595f44",
+      "data": {
+        "label": "user found",
+        "description": "User found in DB → confirm date",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "ff8892e1-1793-44e0-90ac-30d03b0ef08c",
+      "target": "6f494242-98bd-4260-874b-f30573e870ad"
+    },
+    {
+      "id": "0dfcda65-4551-4e74-a427-79421476d18a",
+      "data": {
+        "label": "fallback",
+        "description": "User not found → ask application date",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "ff8892e1-1793-44e0-90ac-30d03b0ef08c",
+      "target": "4f032733-5494-4f9d-8560-646c6403909d"
+    },
+    {
+      "id": "b88a49ca-dadb-4486-ad7a-52254b3b2f96",
+      "data": {
+        "label": "User responded",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "4f032733-5494-4f9d-8560-646c6403909d",
+      "target": "1e53ce21-bcef-4897-86ab-cb0684249967"
+    },
+    {
+      "id": "d88dbf8c-b4ee-4199-ac51-c0ad1f3ef34d",
+      "data": {
+        "label": "high salary transfer",
+        "description": "Salary ≥ $500k → transfer to Crystal",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "1e53ce21-bcef-4897-86ab-cb0684249967",
+      "target": "58bb2c85-826d-4014-8f80-d7a0bf66b9bc"
+    },
+    {
+      "id": "ff08abfe-72fe-4de6-9a2d-1124babcf2fb",
+      "data": {
+        "label": "continue",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "58bb2c85-826d-4014-8f80-d7a0bf66b9bc",
+      "target": "b2e548bd-450f-450c-b7d4-105f4c50ab37"
+    },
+    {
+      "id": "12b00e92-7224-41cd-909b-87bb900f31d6",
+      "data": {
+        "label": "accept offer",
+        "description": "Candidate says \"Yes\", \"OK\", \"550k works\"",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "b2e548bd-450f-450c-b7d4-105f4c50ab37",
+      "target": "e5c4140b-5cd8-4085-aa95-0c3f9ce36c7a"
+    },
+    {
+      "id": "8d321bae-df57-4204-99be-537c516f019a",
+      "data": {
+        "label": "User responded",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "e5c4140b-5cd8-4085-aa95-0c3f9ce36c7a",
+      "target": "2376a434-8ed8-4d33-82ee-8072e1c77ddd"
+    },
+    {
+      "id": "8e50eac3-b8ff-4a45-a630-06b0a79b7904",
+      "data": {
+        "label": "booking confirmed",
+        "description": "Webhook returns 200 → show confirmation",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "2376a434-8ed8-4d33-82ee-8072e1c77ddd",
+      "target": "bbaa8c4f-3dc7-4eba-83bc-94123edf5af9"
+    },
+    {
+      "id": "853cab88-a35c-46d6-8899-db5e81eb0189",
+      "data": {
+        "label": "booking failed",
+        "description": "Webhook fails → say sorry, email later",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "2376a434-8ed8-4d33-82ee-8072e1c77ddd",
+      "target": "34076aac-919e-4f1b-a247-6308748b3bd7"
+    },
+    {
+      "id": "f6358dce-fa8d-4288-84cf-377c1e70b93e",
+      "data": {
+        "label": "decline offer",
+        "description": "Candidate says \"No\", \"Too low\", etc",
+        "isHighlighted": false
+      },
+      "type": "custom",
+      "source": "b2e548bd-450f-450c-b7d4-105f4c50ab37",
+      "target": "65a75ccf-9f6c-40da-9c16-74f59c884fc0"
+    },
+    {
+      "source": "1",
+      "target": "193b362c-85db-4675-9e47-e0dfbe16789d",
+      "type": "custom",
+      "data": {
+        "label": "User responded"
+      },
+      "id": "reactflow__edge-1-193b362c-85db-4675-9e47-e0dfbe16789d"
+    },
+    {
+      "source": "bbaa8c4f-3dc7-4eba-83bc-94123edf5af9",
+      "target": "c2e75bc3-3ae9-4459-aabb-3b1798861a62",
+      "type": "custom",
+      "data": {
+        "label": "continue",
+        "isHighlighted": false
+      },
+      "id": "reactflow__edge-bbaa8c4f-3dc7-4eba-83bc-94123edf5af9-c2e75bc3-3ae9-4459-aabb-3b1798861a62"
+    },
+    {
+      "source": "34076aac-919e-4f1b-a247-6308748b3bd7",
+      "target": "c2e75bc3-3ae9-4459-aabb-3b1798861a62",
+      "type": "custom",
+      "data": {
+        "label": "continue",
+        "isHighlighted": false
+      },
+      "id": "reactflow__edge-34076aac-919e-4f1b-a247-6308748b3bd7-c2e75bc3-3ae9-4459-aabb-3b1798861a62"
+    },
+    {
+      "source": "c2e75bc3-3ae9-4459-aabb-3b1798861a62",
+      "target": "a0b3387d-e269-4fc4-8939-750331918c99",
+      "type": "custom",
+      "data": {
+        "label": "has question",
+        "description": "User asks anything → route to global handler",
+        "isHighlighted": false
+      },
+      "id": "reactflow__edge-c2e75bc3-3ae9-4459-aabb-3b1798861a62-a0b3387d-e269-4fc4-8939-750331918c99"
+    },
+    {
+      "source": "c2e75bc3-3ae9-4459-aabb-3b1798861a62",
+      "target": "cb0fa219-54d3-4c63-98e5-25199bf39405",
+      "type": "custom",
+      "data": {
+        "label": "no question",
+        "description": "User says \"No\", \"Nope\", \"All good\", etc.",
+        "isHighlighted": false
+      },
+      "id": "reactflow__edge-c2e75bc3-3ae9-4459-aabb-3b1798861a62-cb0fa219-54d3-4c63-98e5-25199bf39405"
+    }
+  ]
+}

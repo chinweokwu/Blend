@@ -1,0 +1,18 @@
+[
+    {
+        "site_id": "LG4889",
+        "order_id": "INC-20251027-00016680",
+        "site_topology": {
+            "base64": "",
+            "name": "LG4889-15653"
+        }
+    },
+    {
+        "site_id": "YB1952",
+        "order_id": "INC-20251027-00016674",
+        "site_topology": {
+            "base64": "",
+            "name": "YB1952-15654"
+        }
+    }
+]
